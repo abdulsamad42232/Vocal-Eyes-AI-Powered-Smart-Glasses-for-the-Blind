@@ -1,18 +1,19 @@
-📷 ESP32-CAM → FastAPI Image Upload Pipeline
+# 📷 ESP32-CAM → FastAPI Image Upload Pipeline
 
-This project demonstrates a complete end-to-end pipeline where an ESP32-CAM captures images in real time and sends them to a FastAPI server, which receives and saves the images into a folder.
+This project demonstrates a **complete end-to-end pipeline** where an **ESP32-CAM captures images in real time** and sends them to a **FastAPI server**, which **receives and saves the images into a folder**.
 
 This setup is useful for:
 
-Computer Vision pipelines
+* Computer Vision pipelines
+* IoT camera systems
+* ML model inference pipelines
+* Smart surveillance / agriculture / robotics projects
 
-IoT camera systems
+---
 
-ML model inference pipelines
+## 🧩 System Architecture
 
-Smart surveillance / agriculture / robotics projects
-
-🧩 System Architecture
+```
 ESP32-CAM
    │
    │ (HTTP POST – JPEG bytes)
@@ -22,72 +23,74 @@ FastAPI Server (Python)
    │ (Save image)
    ▼
 images/ folder
+```
 
-🛠️ Hardware Requirements
+---
 
-ESP32-CAM (AI Thinker module)
+## 🛠️ Hardware Requirements
 
-USB-to-TTL Programmer (FTDI / CP2102)
+* ESP32-CAM (AI Thinker module)
+* USB-to-TTL Programmer (FTDI / CP2102)
+* Jumper wires
+* Wi-Fi network
+* PC / Laptop running Python (Server)
 
-Jumper wires
+---
 
-Wi-Fi network
+## 🔌 ESP32-CAM Wiring (Programming Mode)
 
-PC / Laptop running Python (Server)
+| ESP32-CAM | USB-TTL                    |
+| --------- | -------------------------- |
+| 5V        | 5V                         |
+| GND       | GND                        |
+| U0R       | TX                         |
+| U0T       | RX                         |
+| IO0       | GND (ONLY while uploading) |
 
-🔌 ESP32-CAM Wiring (Programming Mode)
-ESP32-CAM	USB-TTL
-5V	5V
-GND	GND
-U0R	TX
-U0T	RX
-IO0	GND (ONLY while uploading)
+⚠️ **Important**
 
-⚠️ Important
+* Connect **IO0 → GND** to upload code
+* **Remove IO0 → GND** and press **RESET** after upload
 
-Connect IO0 → GND to upload code
+---
 
-Remove IO0 → GND and press RESET after upload
+## 💻 Software Requirements
 
-💻 Software Requirements
-ESP32 Side
+### ESP32 Side
 
-Arduino IDE
+* Arduino IDE
+* ESP32 Board Package installed
+* Board selected: **AI Thinker ESP32-CAM**
 
-ESP32 Board Package installed
+### Server Side
 
-Board selected: AI Thinker ESP32-CAM
-
-Server Side
-
-Python 3.8+
-
-FastAPI
-
-Uvicorn
+* Python 3.8+
+* FastAPI
+* Uvicorn
 
 Install dependencies:
 
+```bash
 pip install fastapi uvicorn
+```
 
-📷 ESP32-CAM Code (Image Capture + Send)
+---
+
+## 📷 ESP32-CAM Code (Image Capture + Send)
 
 The ESP32:
 
-Connects to Wi-Fi
+* Connects to Wi-Fi
+* Captures JPEG images from the camera
+* Sends raw image bytes to the server every second
 
-Captures JPEG images from the camera
+### 🔑 Key Points
 
-Sends raw image bytes to the server every second
+* Uses `esp_camera`
+* Sends **raw JPEG bytes**
+* Lightweight & ESP32-friendly
 
-🔑 Key Points
-
-Uses esp_camera
-
-Sends raw JPEG bytes
-
-Lightweight & ESP32-friendly
-
+```cpp
 #include "esp_camera.h"
 #include <WiFi.h>
 #include <HTTPClient.h>
@@ -178,15 +181,18 @@ void loop() {
     sendImage();
   }
 }
+```
 
-🖥️ FastAPI Server Code
+---
+
+## 🖥️ FastAPI Server Code
 
 This server:
 
-Receives raw image bytes
+* Receives **raw image bytes**
+* Saves images with timestamped filenames
 
-Saves images with timestamped filenames
-
+```python
 from fastapi import FastAPI, Request
 import os, time
 
@@ -205,58 +211,78 @@ async def upload_image(request: Request):
         f.write(image_bytes)
 
     return {"status": "saved", "filename": filename}
+```
 
-▶️ Run Server
+### ▶️ Run Server
+
+```bash
 uvicorn main:app --host 0.0.0.0 --port 8000
+```
 
-🌐 Finding Server IP
+---
+
+## 🌐 Finding Server IP
 
 Run:
 
+```bash
 ipconfig   # Windows
 ifconfig   # Linux/Mac
-
+```
 
 Use this IP in ESP32 code:
 
+```cpp
 http://YOUR_IP:8000/upload
+```
 
+ESP32 and server **must be on the same Wi-Fi network**.
 
-ESP32 and server must be on the same Wi-Fi network.
+---
 
-📁 Output
+## 📁 Output
 
 After running:
 
+```
 images/
  ├── img_170xxxx.jpg
  ├── img_170xxxx.jpg
  ├── img_170xxxx.jpg
-
+```
 
 Each file is a valid JPEG captured by ESP32-CAM.
 
-✅ Success Indicators
-ESP32 Serial Monitor
+---
+
+## ✅ Success Indicators
+
+### ESP32 Serial Monitor
+
+```
 📤 Response code: 200
+```
 
-FastAPI Logs
+### FastAPI Logs
+
+```
 POST /upload 200 OK
+```
 
-🚀 Future Extensions
+---
 
-🔁 Replace HTTP with MQTT
+## 🚀 Future Extensions
 
-🧠 Add ML inference on server
+* 🔁 Replace HTTP with **MQTT**
+* 🧠 Add **ML inference on server**
+* 📊 Stream to database
+* 🎯 Trigger capture via button
+* 🌐 Deploy server on cloud
 
-📊 Stream to database
+---
 
-🎯 Trigger capture via button
+## 👤 Author
 
-🌐 Deploy server on cloud
-
-👤 Author
-
-Abdul Samad Khan
+**Abdul Samad Khan**
 Electronics Engineering – NED University
 FYDP / Embedded AI Project
